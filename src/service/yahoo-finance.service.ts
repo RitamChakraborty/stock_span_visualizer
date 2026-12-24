@@ -1,4 +1,4 @@
-import YahooFinance from 'yahoo-finance2';
+import YahooFinance from "yahoo-finance2";
 
 const yahooFinance = new YahooFinance();
 
@@ -23,8 +23,27 @@ async function getPricesForLastDays(ticker: string, days: number) {
   }));
 }
 
-// Examples:
-// US ticker: 'AAPL'
-// NSE (India) ticker: 'RELIANCE.NS' | BSE: 'RELIANCE.BO'
-const prices = await getPricesForLastDays('RELIANCE.NS', 30);
-console.log(prices);
+async function searchStocks(query: string) {
+  try {
+    const result = await yahooFinance.search(query, {
+      quotesCount: 5, // max ticker matches
+      newsCount: 0, // skip news articles if you only want symbols
+    });
+
+    // result.quotes contains matching symbols (stocks, ETFs, indices, etc.)
+    const symbols = result.quotes.map((item) => ({
+      symbol: item.symbol,
+      name: 'shortname' in item ? item.shortname : item.longname,
+      exchange: 'exchange' in item ? item.exchange : undefined,
+      type: item.quoteType,
+    }));
+
+    console.log(symbols);
+    return symbols;
+  } catch (error) {
+    console.error(`Search failed for "${query}":`, error);
+    return [];
+  }
+}
+
+export {getPricesForLastDays, searchStocks};
