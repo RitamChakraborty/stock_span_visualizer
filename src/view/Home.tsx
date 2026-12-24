@@ -68,7 +68,7 @@ function Home() {
   };
 
   return (
-    <div className="max-w-xs mx-auto">
+    <div className="max-w-md mx-auto">
       <main className="m-4 flex flex-col gap-4">
         <form className="flex flex-col gap-1" onSubmit={addPrice}>
           <label className="pb-2 text-center" htmlFor="price">
