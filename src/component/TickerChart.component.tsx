@@ -1,36 +1,62 @@
-import {type FC, useEffect, useRef} from "react";
+import {type FC, useEffect, useRef, useState} from "react";
 import {
   createChart,
   createSeriesMarkers,
   CandlestickSeries,
   type CandlestickData,
   type SeriesMarker,
-  type Time,
+  type Time, ColorType,
 } from "lightweight-charts";
 
 interface TickerChartData {
-  data: CandlestickData<Time>[];
+  data: CandlestickData[];
+}
+
+const themes = {
+  lightThemeConfig: {
+    autoSize: true,
+    height: 360,
+    layout: {
+      background: {color: "#ffffff"},
+      textColor: "#1f2937",
+    },
+    grid: {
+      vertLines: {color: "#f1f5f9"},
+      horzLines: {color: "#f1f5f9"},
+    },
+  },
+  darkThemeConfig: {
+    autoSize: true,
+    layout: {
+      background: {type: ColorType.Solid, color: "#05070f"},
+      textColor: "#e0f2fe",
+    },
+    grid: {
+      vertLines: {color: "#111b33"},
+      horzLines: {color: "#111b33"},
+    },
+    rightPriceScale: {
+      borderColor: "#00f0ff",
+    },
+    timeScale: {
+      borderColor: "#00f0ff",
+    },
+    crosshair: {
+      vertLine: {color: "#ff2a85", labelBackgroundColor: "#3b0724"},
+      horzLine: {color: "#00f0ff", labelBackgroundColor: "#062c3a"},
+    },
+  }
 }
 
 const TickerChart: FC<TickerChartData> = ({data}: TickerChartData) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [theme] = useState(themes.lightThemeConfig);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    const chart = createChart(container, {
-      width: container.clientWidth,
-      height: 360,
-      layout: {
-        background: {color: "#ffffff"},
-        textColor: "#1f2937",
-      },
-      grid: {
-        vertLines: {color: "#f1f5f9"},
-        horzLines: {color: "#f1f5f9"},
-      },
-    });
+    const chart = createChart(container, theme);
 
     const series = chart.addSeries(CandlestickSeries, {
       upColor: "#16a34a",
@@ -79,7 +105,7 @@ const TickerChart: FC<TickerChartData> = ({data}: TickerChartData) => {
     };
   }, [data]);
 
-  return <div ref={containerRef} style={{width: "100%"}}/>;
+  return <div ref={containerRef} className="w-full h-full min-h-0"/>;
 };
 
 export default TickerChart;

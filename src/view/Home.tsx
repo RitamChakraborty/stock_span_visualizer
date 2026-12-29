@@ -1,7 +1,7 @@
 import {useMemo, useState} from "react";
 import {useQuery} from "@tanstack/react-query";
 import type {CandlestickData, Time} from "lightweight-charts";
-import SearchStock from "../component/SearchStock.component.tsx";
+import TickerSelector from "../component/TickerSelector.component.tsx";
 import {tickerService} from "../service/service-provider.ts";
 import type TickerServiceResponse from "../model/ticker-service-response.ts";
 import TickerChart from "../component/TickerChart.component.tsx";
@@ -44,16 +44,22 @@ function Home() {
   }
 
   return (
-    <section>
-      <SearchStock disable={isFetching} onSearch={handleSearch}/>
+    <main className="h-dvh flex flex-col py-4 overflow-hidden">
+      <section className="flex-1 min-h-0 flex flex-col gap-4">
+        <div className="flex flex-col items-center justify-center w-full shrink-0">
+          <TickerSelector disable={isFetching} onSearch={handleSearch} />
+        </div>
 
-      {status === "pending" && normalizedQuery && (
-        <p>Searching {normalizedQuery}...</p>
-      )}
-      {status === "error" && <p>{error.message}</p>}
+        <div className="flex-1 min-h-0 flex flex-col">
+          {status === "pending" && normalizedQuery && (
+            <p className="p-3">Searching {normalizedQuery}...</p>
+          )}
+          {status === "error" && <p className="p-3">{error.message}</p>}
 
-      {candles.length > 0 && <TickerChart data={candles}/>}
-    </section>
+          {candles.length > 0 && <TickerChart data={candles} />}
+        </div>
+      </section>
+    </main>
   );
 }
 
