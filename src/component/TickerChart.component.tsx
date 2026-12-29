@@ -1,32 +1,36 @@
-import {type FC, useEffect, useRef, useState} from "react";
+import {type FC, useEffect, useRef} from "react";
 import {
   createChart,
   createSeriesMarkers,
   CandlestickSeries,
+  ColorType,
   type CandlestickData,
+  type DeepPartial,
+  type IChartApi,
   type SeriesMarker,
-  type Time, ColorType,
+  type Time,
+  type TimeChartOptions,
 } from "lightweight-charts";
+import useTheme, {type ThemeKey} from "../hook/use-theme.hook.ts";
 
 interface TickerChartData {
   data: CandlestickData[];
 }
 
 const themes = {
-  lightThemeConfig: {
-    autoSize: true,
-    height: 360,
+  light: {
     layout: {
-      background: {color: "#ffffff"},
+      background: {type: ColorType.Solid, color: "#ffffff"},
       textColor: "#1f2937",
     },
     grid: {
       vertLines: {color: "#f1f5f9"},
       horzLines: {color: "#f1f5f9"},
     },
+    rightPriceScale: {borderColor: "#e2e8f0"},
+    timeScale: {borderColor: "#e2e8f0"},
   },
-  darkThemeConfig: {
-    autoSize: true,
+  dark: {
     layout: {
       background: {type: ColorType.Solid, color: "#05070f"},
       textColor: "#e0f2fe",
@@ -35,28 +39,26 @@ const themes = {
       vertLines: {color: "#111b33"},
       horzLines: {color: "#111b33"},
     },
-    rightPriceScale: {
-      borderColor: "#00f0ff",
-    },
-    timeScale: {
-      borderColor: "#00f0ff",
-    },
-    crosshair: {
-      vertLine: {color: "#ff2a85", labelBackgroundColor: "#3b0724"},
-      horzLine: {color: "#00f0ff", labelBackgroundColor: "#062c3a"},
-    },
-  }
-}
+    rightPriceScale: {borderColor: "#00f0ff"},
+    timeScale: {borderColor: "#00f0ff"},
+  },
+} satisfies Record<ThemeKey, DeepPartial<TimeChartOptions>>;
 
 const TickerChart: FC<TickerChartData> = ({data}: TickerChartData) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [theme] = useState(themes.lightThemeConfig);
+  const chartRef = useRef<IChartApi | null>(null);
+  const systemTheme = useTheme();
+  const initialThemeRef = useRef<ThemeKey>(systemTheme);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    const chart = createChart(container, theme);
+    const chart = createChart(container, {
+      autoSize: true,
+      ...themes[initialThemeRef.current],
+    });
+    chartRef.current = chart;
 
     const series = chart.addSeries(CandlestickSeries, {
       upColor: "#16a34a",
@@ -68,7 +70,6 @@ const TickerChart: FC<TickerChartData> = ({data}: TickerChartData) => {
 
     series.setData(data);
 
-    // Build markers only for bars with a non-zero open-to-close move
     const markers: SeriesMarker<Time>[] = data.flatMap((bar): SeriesMarker<Time>[] => {
       if (bar.close > bar.open) {
         return [{
@@ -94,16 +95,15 @@ const TickerChart: FC<TickerChartData> = ({data}: TickerChartData) => {
     createSeriesMarkers(series, markers);
     chart.timeScale().fitContent();
 
-    const handleResize = () => {
-      chart.applyOptions({width: container.clientWidth});
-    };
-    window.addEventListener("resize", handleResize);
-
     return () => {
-      window.removeEventListener("resize", handleResize);
       chart.remove();
+      chartRef.current = null;
     };
   }, [data]);
+
+  useEffect(() => {
+    chartRef.current?.applyOptions(themes[systemTheme]);
+  }, [systemTheme]);
 
   return <div ref={containerRef} className="w-full h-full min-h-0"/>;
 };
