@@ -1,7 +1,7 @@
 export default interface TickerQuote {
-  open: number;
-  close: number;
-  high: number;
-  low: number;
-  volume: number;
+  "1. open": number;
+  "2. high": number;
+  "3. low": number;
+  "4. close": number;
+  "5. volume": number;
 }
