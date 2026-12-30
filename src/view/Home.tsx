@@ -1,10 +1,12 @@
 import {useMemo, useState} from "react";
 import {useQuery} from "@tanstack/react-query";
-import type {CandlestickData, Time} from "lightweight-charts";
+import type {Time} from "lightweight-charts";
 import TickerSelector from "../component/TickerSelector.component.tsx";
 import {tickerService} from "../service/service-provider.ts";
 import type TickerServiceResponse from "../model/ticker-service-response.ts";
 import TickerChart from "../component/TickerChart.component.tsx";
+import stockSpanner from "../util/stock-span-calculator.ts";
+import type SpannedCandlestickData from "../model/spanned-candlestick-data.model.ts";
 
 function Home() {
   const [query, setQuery] = useState("");
@@ -17,7 +19,7 @@ function Home() {
     staleTime: 60_000,
   });
 
-  const candles = useMemo<CandlestickData<Time>[]>(() => {
+  const candles = useMemo<SpannedCandlestickData[]>(() => {
     const series = data?.data?.["Time Series (Daily)"];
     if (!series) return [];
 
@@ -28,6 +30,7 @@ function Home() {
         high: Number(bar["2. high"]),
         low: Number(bar["3. low"]),
         close: Number(bar["4. close"]),
+        span: stockSpanner.next(date, bar["4. close"])
       }))
       .filter(
         (point) =>

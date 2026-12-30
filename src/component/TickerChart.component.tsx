@@ -4,7 +4,6 @@ import {
   createSeriesMarkers,
   CandlestickSeries,
   ColorType,
-  type CandlestickData,
   type DeepPartial,
   type IChartApi,
   type SeriesMarker,
@@ -12,9 +11,10 @@ import {
   type TimeChartOptions,
 } from "lightweight-charts";
 import useTheme, {type ThemeKey} from "../hook/use-theme.hook.ts";
+import type SpannedCandlestickData from "../model/spanned-candlestick-data.model.ts";
 
 interface TickerChartData {
-  data: CandlestickData[];
+  data: SpannedCandlestickData[];
 }
 
 const themes = {
@@ -77,7 +77,7 @@ const TickerChart: FC<TickerChartData> = ({data}: TickerChartData) => {
           position: "aboveBar",
           shape: "arrowUp",
           color: "#16a34a",
-          text: "⬆️",
+          text: String(bar.span),
         }];
       }
       if (bar.close < bar.open) {
@@ -86,7 +86,7 @@ const TickerChart: FC<TickerChartData> = ({data}: TickerChartData) => {
           position: "belowBar",
           shape: "arrowDown",
           color: "#dc2626",
-          text: "⬇️",
+          text: String(bar.span),
         }];
       }
       return [];
