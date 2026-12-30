@@ -12,7 +12,7 @@ function Home() {
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toUpperCase();
 
-  const {data, status, error, isFetching} = useQuery<TickerServiceResponse>({
+  const {data, status, isFetching} = useQuery<TickerServiceResponse>({
     queryKey: ["searchStock", normalizedQuery],
     queryFn: () => tickerService.getQuote(normalizedQuery),
     enabled: normalizedQuery.length > 0,
@@ -53,13 +53,18 @@ function Home() {
           <TickerSelector disable={isFetching} onSearch={handleSearch} />
         </div>
 
-        <div className="flex-1 min-h-0 flex flex-col">
+        <div className="flex-1 min-h-0 flex flex-col justify-center items-center">
           {status === "pending" && normalizedQuery && (
-            <p className="p-3">Searching {normalizedQuery}...</p>
+            <span className="loading loading-infinity loading-xl scale-200"></span>
           )}
-          {status === "error" && <p className="p-3">{error.message}</p>}
 
-          {candles.length > 0 && <TickerChart data={candles} />}
+          {status == "error" && (
+            <div role="alert" className="alert alert-error font-mono">
+              <span>Something went wrong</span>
+            </div>
+          )}
+
+          {candles.length > 0 && <TickerChart data={candles}/>}
         </div>
       </section>
     </main>
